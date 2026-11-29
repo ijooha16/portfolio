@@ -2,7 +2,6 @@ import React from "react";
 import Image from "next/image";
 import Tag from "@/components/common/tag";
 import { ProjectType } from "@/data/projects";
-import RichText from "@/components/common/rich-text";
 import AutoVideo from "@/components/common/auto-video";
 import Link from "next/link";
 
@@ -50,8 +49,9 @@ const ProjectList = ({ project }: { project: ProjectType }) => {
             </>
           )}
         </div>
-        <div className="text-sm text-text leading-6 whitespace-pre-line break-keep">
-          <RichText text={project.description} />
+        <div className="flex flex-col break-keep text-sm leading-5">
+          <p className="font-bold text-ink">{project.summary}</p>
+          <p className="whitespace-pre-line text-text">{project.listDescription}</p>
         </div>
         <div className="flex flex-col gap-1">
           {project.features.map((feature) => {
@@ -59,7 +59,7 @@ const ProjectList = ({ project }: { project: ProjectType }) => {
             return (
               <div key={feature} className="flex gap-2 text-sm">
                 <span className="text-brand">·</span>
-                <strong className="text-ink shrink-0">{name}</strong>
+                <strong className="shrink-0 text-mute">{name}</strong>
                 <span className="text-mute">{rest.join(":").trim()}</span>
               </div>
             );

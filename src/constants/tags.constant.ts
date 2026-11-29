@@ -6,7 +6,6 @@ export const TAGS = {
   LEADER: "Leader",
   NEXTJS: "NextJs",
   REACT: "React",
-  API: "API",
   JS: "Js",
 } as const;
 

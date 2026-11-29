@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -47,13 +47,6 @@ const ProjectDetail = ({
   next: Neighbor;
 }) => {
   const [hero, ...gallery] = project.media ?? [];
-  const galleryContent = gallery.length > 0 && (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-      {gallery.map((media) => (
-        <Media key={media.src} media={media} />
-      ))}
-    </div>
-  );
 
   const sections: { key: SectionKey; body: ReactNode }[] = [];
 
@@ -214,7 +207,7 @@ const ProjectDetail = ({
   return (
     <article className="w-full max-w-5xl flex flex-col gap-20 md:gap-28">
       <Hero project={project} media={hero} />
-      {galleryContent}
+      {gallery.length > 0 && <MediaGallery items={gallery} />}
 
       {sections.map((section, idx) => (
         <Section
@@ -312,7 +305,7 @@ const Hero = ({ project, media }: { project: ProjectType; media?: MediaType }) =
         ))}
       </div>
 
-      <p className="whitespace-pre-line leading-8 text-ink break-keep">
+      <p className="whitespace-pre-line leading-6 text-ink break-keep">
         <RichText text={project.description} />
       </p>
 
@@ -422,27 +415,66 @@ const GithubIcon = () => (
   </svg>
 );
 
+const MediaGallery = ({ items }: { items: MediaType[] }) => {
+  const rows = Array.from({ length: Math.ceil(items.length / 2) }, (_, index) =>
+    items.slice(index * 2, index * 2 + 2),
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      {rows.map(([first, second]) => {
+        const columns = second ? [first, second].map((item) => {
+          const dimensions = item?.dimensions;
+          return dimensions ? `${dimensions.width / dimensions.height}fr` : "1fr";
+        }) : ["1fr", "1fr"];
+        const style = { "--media-columns": columns.join(" ") } as CSSProperties;
+
+        return (
+          <div
+            key={first.src}
+            style={style}
+            className="grid grid-cols-1 items-start gap-6 md:grid-cols-[var(--media-columns)]"
+          >
+            <Media media={first} gallery />
+            {second && <Media media={second} gallery />}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
 const Media = ({
   media,
   priority = false,
+  gallery = false,
   odyService,
 }: {
   media: MediaType;
   priority?: boolean;
+  gallery?: boolean;
   odyService?: string;
 }) => (
-  <figure className="flex flex-col gap-3">
-    <div className="relative rounded-2xl overflow-hidden shadow-default bg-white">
+  <figure className="flex min-w-0 flex-col gap-3">
+    <div
+      style={gallery && media.dimensions
+        ? { aspectRatio: `${media.dimensions.width} / ${media.dimensions.height}` }
+        : undefined}
+      className={`relative overflow-hidden rounded-2xl bg-white shadow-default ${gallery && media.dimensions
+        ? "[&>img]:absolute [&>img]:inset-0 [&>img]:h-full [&>img]:object-cover [&>video]:absolute [&>video]:inset-0 [&>video]:h-full [&>video]:object-cover"
+        : ""
+      }`}
+    >
       {media.type === "video" ? (
         <VideoPlayer src={media.src} poster={media.poster} />
       ) : (
         <Image
           src={media.src}
           alt={media.caption}
-          width={1600}
-          height={900}
+          width={media.dimensions?.width ?? 1600}
+          height={media.dimensions?.height ?? 900}
           priority={priority}
-          sizes="(max-width: 1024px) 100vw, 1024px"
+          sizes={gallery ? "(min-width: 1024px) 512px, (min-width: 768px) 50vw, 100vw" : "(max-width: 1024px) 100vw, 1024px"}
           className="w-full h-auto block"
         />
       )}
